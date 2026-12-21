@@ -31,3 +31,14 @@ def test_offset_datetime_is_converted_to_utc():
 
 def test_timedelta_serializes_as_seconds():
     assert handle_json_serialization(timedelta(seconds=30)) == "30s"
+
+
+def test_timedelta_keeps_days_fractions_and_sign():
+    assert handle_json_serialization(timedelta(hours=1)) == "3600s"
+    assert handle_json_serialization(timedelta(hours=25)) == "90000s"
+    assert handle_json_serialization(timedelta(milliseconds=240)) == "0.24s"
+    assert handle_json_serialization(timedelta(microseconds=1)) == "0.000001s"
+    assert handle_json_serialization(timedelta(seconds=-1)) == "-1s"
+    assert (
+        handle_json_serialization(timedelta(days=-2, minutes=-5)) == "-173100s"
+    )

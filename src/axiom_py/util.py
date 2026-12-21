@@ -66,13 +66,27 @@ def format_datetime_rfc3339_utc(dt: datetime) -> str:
     return dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
+def format_timedelta_seconds(value: timedelta) -> str:
+    """Serialize a timedelta as seconds, keeping days, sign and microseconds."""
+    micros = (
+        value.days * 86_400_000_000
+        + value.seconds * 1_000_000
+        + value.microseconds
+    )
+    sign = "-" if micros < 0 else ""
+    whole, frac = divmod(abs(micros), 1_000_000)
+    if not frac:
+        return f"{sign}{whole}s"
+    return f"{sign}{whole}.{frac:06d}".rstrip("0") + "s"
+
+
 def handle_json_serialization(obj):
     if isinstance(obj, datetime):
         # Not isoformat() + "Z": that yields "...+00:00Z" for an aware
         # datetime, which the API rejects.
         return format_datetime_rfc3339_utc(obj)
     elif isinstance(obj, timedelta):
-        return str(obj.seconds) + "s"
+        return format_timedelta_seconds(obj)
     elif isinstance(obj, Enum):
         return obj.value
     elif isinstance(obj, UUID):
