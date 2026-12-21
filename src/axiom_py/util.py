@@ -72,7 +72,14 @@ def handle_json_serialization(obj):
         # datetime, which the API rejects.
         return format_datetime_rfc3339_utc(obj)
     elif isinstance(obj, timedelta):
-        return str(obj.seconds) + "s"
+        seconds = obj.days * 86_400 + obj.seconds
+        microseconds = seconds * 1_000_000 + obj.microseconds
+        sign = "-" if microseconds < 0 else ""
+        seconds, fraction = divmod(abs(microseconds), 1_000_000)
+        if fraction:
+            fractional_seconds = f"{fraction:06d}".rstrip("0")
+            return f"{sign}{seconds}.{fractional_seconds}s"
+        return f"{sign}{seconds}s"
     elif isinstance(obj, Enum):
         return obj.value
     elif isinstance(obj, UUID):
